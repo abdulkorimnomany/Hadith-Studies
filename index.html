@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>তুলনামূলক হাদিস অধ্যয়ন | আমাদের বুদ্ধিবৃত্তিক ঐতিহ্য</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Bengali & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Anek Bangla', 'sans-serif'],
+                        bengali: ['Anek Bangla', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9f6',
+                            100: '#d1efe5',
+                            500: '#0f766e', 
+                            600: '#0d5c56',
+                            700: '#0b4a45',
+                            800: '#064e3b', 
+                            900: '#022c22',
+                        },
+                        amberGold: '#b45309',
+                    }
+                }
+            },
+            darkMode: 'class'
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Anek Bangla', 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0f766e;
+            border-radius: 4px;
+        }
+        .theme-book {
+            background-color: #fcf8f2 !important;
+            color: #292524 !important;
+        }
+        .theme-book .card-bg {
+            background-color: #f7f1e5 !important;
+            border-color: #e7dbca !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-all duration-300">
+
+<div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<!-- Custom Confirmation Modal (Replacing alert/confirm) -->
+<div id="confirm-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 shadow-xl">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white" id="confirm-title">আপনি কি নিশ্চিত?</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400" id="confirm-desc">এই কাজটি আর ফিরিয়ে আনা সম্ভব হবে না।</p>
+        <div class="flex justify-end gap-3 pt-2">
+            <button id="confirm-cancel-btn" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-sm font-semibold hover:bg-slate-200 transition">বাতিল করুন</button>
+            <button id="confirm-ok-btn" class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-semibold hover:bg-red-700 transition">মুছে ফেলুন</button>
+        </div>
+    </div>
+</div>
+
+<!-- HEADER START -->
+<header class="border-b border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-950 sticky top-0 z-40 shadow-sm transition-colors duration-300">
+    <!-- Top Bar with Islamic Date & Theme Selector -->
+    <div class="bg-brand-900 text-stone-200 text-xs py-2 px-4 md:px-8 flex justify-between items-center">
+        <div class="flex items-center gap-4">
+            <span><i class="fa-solid fa-calendar-days text-amber-400 mr-1"></i> হিজরি ১৪৪৮</span>
+            <span class="hidden md:inline">|</span>
+            <span class="hidden md:inline"><i class="fa-solid fa-book-open text-amber-400 mr-1"></i> তুলনামূলক হাদিস গবেষণা</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <!-- Edit Mode Status -->
+            <button id="admin-toggle" onclick="toggleAdminMode()" class="px-3 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold hover:bg-amber-500/30 transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-ping" id="admin-pulse"></span>
+                <span id="admin-text">সম্পাদনা মোড: বন্ধ</span>
+            </button>
+            <!-- Theme Buttons -->
+            <div class="flex items-center gap-1 bg-brand-800 p-1 rounded-md text-xs">
+                <button onclick="changeTheme('light')" class="px-2 py-0.5 rounded hover:bg-brand-700 transition" title="Light Mode">
+                    <i class="fa-solid fa-sun"></i>
+                </button>
+                <button onclick="changeTheme('book')" class="px-2 py-0.5 rounded hover:bg-brand-700 transition text-amber-400" title="Book Mode">
+                    <i class="fa-solid fa-feather"></i>
+                </button>
+                <button onclick="changeTheme('dark')" class="px-2 py-0.5 rounded hover:bg-brand-700 transition" title="Dark Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Branding & Nav -->
+    <div class="max-w-7xl mx-auto px-4 md:px-8 py-5 flex flex-col md:flex-row justify-between items-center gap-4">
+        <!-- Logo Text -->
+        <a href="#" onclick="switchTab('home')" class="text-center md:text-left block group">
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-wide text-brand-800 dark:text-emerald-400 group-hover:text-brand-600 transition">
+                তুলনামূলক হাদিস অধ্যয়ন
+            </h1>
+            <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium tracking-widest uppercase">
+                ঐতিহ্যবাহী ইলমি ধারা ও আধুনিক বিশ্লেষণাত্মক সংযোগ সেতু
+            </p>
+        </a>
+
+        <!-- Search Bar -->
+        <div class="relative w-full md:w-80">
+            <input type="text" id="global-search" placeholder="নিবন্ধ বা হাদিস অনুসন্ধান..." 
+                class="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all text-sm"
+                oninput="performGlobalSearch()">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400"></i>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="border-t border-stone-100 dark:border-slate-800/80 bg-stone-50/50 dark:bg-slate-900/50">
+        <div class="max-w-7xl mx-auto px-4 md:px-8">
+            <div class="flex overflow-x-auto no-scrollbar py-2 gap-1 md:gap-4 justify-start md:justify-center">
+                <button id="tab-btn-home" onclick="switchTab('home')" class="nav-tab px-4 py-2 text-sm font-semibold rounded-lg text-brand-600 border-b-2 border-brand-500 transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-house mr-1"></i> হোমপেজ
+                </button>
+                <button id="tab-btn-compare" onclick="switchTab('compare')" class="nav-tab px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-scale-balanced mr-1"></i> হাদিস তুলনাকারী
+                </button>
+                <button id="tab-btn-isnad" onclick="switchTab('isnad')" class="nav-tab px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-diagram-project mr-1"></i> সনদ চেইন বিশ্লেষক
+                </button>
+                <button id="tab-btn-articles" onclick="switchTab('articles')" class="nav-tab px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-newspaper mr-1"></i> গবেষণা প্রবন্ধ
+                </button>
+                <button id="tab-btn-forum" onclick="switchTab('forum')" class="nav-tab px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-comments mr-1"></i> প্রশ্নোত্তর ফোরাম
+                </button>
+                <button id="tab-btn-glossary" onclick="switchTab('glossary')" class="nav-tab px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-book-bookmark mr-1"></i> পরিভাষা কোষ
+                </button>
+            </div>
+        </div>
+    </nav>
+</header>
+<!-- HEADER END -->
+
+<main class="flex-grow max-w-7xl w-full mx-auto px-4 md:px-8 py-8">
+
+    <!-- Clear/Database Status Banner -->
+    <div id="admin-status-banner" class="mb-8 p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-4 text-sm">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600 dark:text-amber-400 text-xl"></i>
+            <div>
+                <p class="font-bold text-slate-900 dark:text-white">আপনার নিজের ডাটা বসাতে চান?</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">ডান পাশের বোতাম চেপে সকল ডেমো ডাটা এক ক্লিকে পরিষ্কার বা পুনরায় পুনরুদ্ধার করতে পারবেন।</p>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="triggerResetData()" class="px-3 py-1.5 bg-red-600 text-white font-bold rounded-lg hover:bg-red-700 transition text-xs">
+                <i class="fa-solid fa-trash-can mr-1"></i> সমস্ত ডাটা সাফ করুন
+            </button>
+            <button onclick="restoreDefaults()" class="px-3 py-1.5 bg-brand-600 text-white font-bold rounded-lg hover:bg-brand-700 transition text-xs">
+                <i class="fa-solid fa-rotate-left mr-1"></i> ডেমো ডাটা ফিরিয়ে আনুন
+            </button>
+        </div>
+    </div>
+
+    <!-- TAB 1: HOME PAGE -->
+    <div id="tab-content-home" class="tab-pane active space-y-12">
+        <!-- Hero Editorial Highlight (Inspired by jogajogbd.org style) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <div id="hero-article-container" class="lg:col-span-8 bg-white dark:bg-slate-950 p-6 md:p-10 rounded-2xl shadow-sm border border-stone-100 dark:border-slate-800/60 flex flex-col justify-between card-bg">
+                <!-- Will be dynamically updated by JS with the first article -->
+                <div class="text-center py-10 text-slate-400">কোনো নিবন্ধ পাওয়া যায়নি। উপরে 'সম্পাদনা মোড' চালু করে নতুন নিবন্ধ যোগ করুন।</div>
+            </div>
+
+            <!-- Side Featured Grid (Mini layout) -->
+            <div class="lg:col-span-4 flex flex-col gap-6">
+                <div class="bg-brand-50 dark:bg-brand-950/20 p-6 rounded-2xl border border-brand-100 dark:border-brand-900/40 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-brand-800 dark:text-emerald-300 mb-2">তুলনামূলক হাদিস তুলনা করুন</h3>
+                        <p class="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            আমাদের ইন্টারেক্টিভ তুলনাকারীর মাধ্যমে বুখারী, মুসলিমসহ সিহাহ সিত্তাহ-এর একই হাদিসের শব্দগত পার্থক্য ও সনদ বিশ্লেষণ করুন সহজে।
+                        </p>
+                    </div>
+                    <button onclick="switchTab('compare')" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition shadow-sm">
+                        <i class="fa-solid fa-scale-balanced"></i> তুলনা শুরু করুন
+                    </button>
+                </div>
+
+                <div class="bg-white dark:bg-slate-950 p-6 rounded-2xl border border-stone-100 dark:border-slate-800/60 card-bg flex-grow flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-3">হাদিস পরিভাষা কুইজ</h3>
+                        <p class="text-xs text-slate-500 mb-2">আজকের পরিভাষা: <strong id="today-term-title" class="text-brand-700 dark:text-emerald-400">লোড হচ্ছে...</strong></p>
+                        <p id="today-term-desc" class="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            পরিভাষা তালিকা খালি।
+                        </p>
+                    </div>
+                    <button onclick="switchTab('glossary')" class="text-sm font-semibold text-brand-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+                        সম্পূর্ণ ডিকশনারি দেখুন <i class="fa-solid fa-angle-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Core Comparative Interactive Tools Tabbed Promo -->
+        <section class="space-y-6">
+            <div class="text-center max-w-2xl mx-auto">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">গবেষণা ও তুলনামূলক কার্যক্রম</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mt-2">আমাদের ইন্টারেক্টিভ মডিউলগুলোর সাহায্যে তুলনামূলক হাদিস অধ্যয়নের গভীরে প্রবেশ করুন</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white dark:bg-slate-950 border border-stone-100 dark:border-slate-800/60 rounded-2xl p-6 hover:shadow-md transition-all group card-bg">
+                    <div class="w-12 h-12 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 rounded-xl flex items-center justify-center mb-4 text-xl group-hover:scale-110 transition">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">হাদিস তুলনাকারী (Text Compare)</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                        যুগপৎভাবে বিভিন্ন হাদিসগ্রন্থের নির্দিষ্ট বিষয়ের হাদিসের অনুবাদ, শব্দ চয়ন ও মানদণ্ডের চুলচেরা বিশ্লেষণ।
+                    </p>
+                    <button onclick="switchTab('compare')" class="text-brand-600 dark:text-emerald-400 text-sm font-bold flex items-center gap-1">
+                        সরাসরি দেখুন <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white dark:bg-slate-950 border border-stone-100 dark:border-slate-800/60 rounded-2xl p-6 hover:shadow-md transition-all group card-bg">
+                    <div class="w-12 h-12 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center justify-center mb-4 text-xl group-hover:scale-110 transition">
+                        <i class="fa-solid fa-diagram-project"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">সনদ চেইন ও রাবী জীবনচরিত</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                        রাসূলুল্লাহ (সা.) থেকে শুরু করে বুখারী-মুসলিম পর্যন্ত হাদিসের বর্ণনাকারীদের পারস্পরিক চেইন ও রিজালশাস্ত্রের মূল্যায়ন।
+                    </p>
+                    <button onclick="switchTab('isnad')" class="text-brand-600 dark:text-emerald-400 text-sm font-bold flex items-center gap-1">
+                        সনদ বৃক্ষ দেখুন <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white dark:bg-slate-950 border border-stone-100 dark:border-slate-800/60 rounded-2xl p-6 hover:shadow-md transition-all group card-bg">
+                    <div class="w-12 h-12 bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 rounded-xl flex items-center justify-center mb-4 text-xl group-hover:scale-110 transition">
+                        <i class="fa-solid fa-feather-pointed"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">উসুলুল হাদিস ও গবেষণা</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                        হাদিস যাচাই ও বাছাই করার জন্য উম্মাহর সর্বশ্রেষ্ঠ মুহাদ্দিসগণের প্রতিষ্ঠিত মূলনীতিসমূহের বিস্তারিত আলোচনা।
+                    </p>
+                    <button onclick="switchTab('articles')" class="text-brand-600 dark:text-emerald-400 text-sm font-bold flex items-center gap-1">
+                        নিবন্ধমালা পড়ুন <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Academic Articles & Sidebar Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left Side: Editorial Articles -->
+            <div class="lg:col-span-8 space-y-6">
+                <div class="border-b border-stone-200 dark:border-slate-800 pb-3 flex justify-between items-center">
+                    <h3 class="text-xl font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-feather-pointed text-brand-600"></i> সাম্প্রতিক বুদ্ধিবৃত্তিক গবেষণা
+                    </h3>
+                    <!-- Dynamic inline add article when edit mode active -->
+                    <button id="add-art-btn" onclick="openNewArticleModal()" class="hidden px-3 py-1 bg-brand-600 text-white rounded-lg text-xs font-semibold hover:bg-brand-700 transition">
+                        <i class="fa-solid fa-plus mr-1"></i> নতুন নিবন্ধ লিখুন
+                    </button>
+                </div>
+                
+                <div class="space-y-6" id="articles-brief-container">
+                    <!-- Dynamic Content -->
+                </div>
+            </div>
+
+            <!-- Right Side: Sidebar Features -->
+            <div class="lg:col-span-4 space-y-6">
+                <!-- Newsletter/Join -->
+                <div class="bg-slate-900 text-white p-6 rounded-2xl relative overflow-hidden shadow-sm">
+                    <div class="absolute -right-12 -bottom-12 w-32 h-32 bg-emerald-700/20 rounded-full blur-2xl"></div>
+                    <h3 class="text-lg font-bold mb-2">ইলমি জ্ঞানজগতে যুক্ত থাকুন</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                        আমাদের সাপ্তাহিক তুলনামূলক হাদিস গবেষণা ও জার্নালগুলো সরাসরি ইমেইলে পেতে সাবস্ক্রাইব করুন।
+                    </p>
+                    <form onsubmit="handleSubscribe(event)" class="space-y-2">
+                        <input type="email" required placeholder="আপনার ইমেইল ঠিকানা" 
+                            class="w-full px-3 py-2 text-xs rounded-lg bg-slate-800 text-white border border-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-400">
+                        <button type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 transition text-white text-xs font-bold rounded-lg uppercase tracking-wider">
+                            নিবন্ধন করুন
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Scholar Highlight -->
+                <div class="bg-white dark:bg-slate-950 border border-stone-100 dark:border-slate-800/60 p-6 rounded-2xl card-bg">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 border-b border-stone-100 dark:border-slate-800/60 pb-2 mb-4">
+                        আজকের উক্তি
+                    </h3>
+                    <blockquote class="text-sm text-slate-600 dark:text-slate-300 italic leading-relaxed border-l-2 border-brand-500 pl-3">
+                        "সনদ বা বর্ণনাসূত্র হলো দীনের অন্যতম মূল বুনিয়াদ। যদি সনদ না থাকত, তবে যে যা ইচ্ছে তা-ই ধর্মের নামে চালিয়ে দিতো।"
+                    </blockquote>
+                    <p class="text-right text-xs font-bold mt-2 text-brand-600 dark:text-emerald-400">— ইমাম আবদুল্লাহ ইবনুল মুবারক (রহ.)</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- TAB 2: HADITH COMPARER -->
+    <div id="tab-content-compare" class="tab-pane hidden space-y-8">
+        <div class="bg-white dark:bg-slate-950 p-6 md:p-8 rounded-2xl border border-stone-100 dark:border-slate-800/60 card-bg">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div class="max-w-2xl">
+                    <span class="bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs px-2.5 py-1 rounded-md font-semibold tracking-wider uppercase">ইন্টারেক্টিভ টুল</span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">হাদিস টেক্সট ও সনদ তুলনাকারী</h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                        একটি নির্দিষ্ট বিষয়ের হাদিস ভিন্ন ভিন্ন কিতাবে কীভাবে সংকলিত হয়েছে তা শব্দ, বাক্য এবং সনদ অনুযায়ী তুলনা করুন।
+                    </p>
+                </div>
+                <!-- Dynamic inline add compare topic when edit mode active -->
+                <button id="add-compare-btn" onclick="openNewCompareModal()" class="hidden px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-semibold hover:bg-brand-700 transition">
+                    <i class="fa-solid fa-plus mr-1"></i> নতুন তুলনা যোগ করুন
+                </button>
+            </div>
+
+            <!-- Selector UI -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">আলোচ্য বিষয় নির্বাচন করুন</label>
+                    <select id="compare-topic" onchange="loadComparativeData()" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-1 focus:ring-brand-500">
+                        <!-- Dynamic items -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">প্রথম কিতাব</label>
+                    <select id="compare-book-1" onchange="loadComparativeData()" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-1 focus:ring-brand-500">
+                        <option value="bukhari">সহীহ আল-বুখারী</option>
+                        <option value="muslim">সহীহ মুসলিম</option>
+                        <option value="tirmidhi">জামে আত-তিরমিযী</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">দ্বিতীয় কিতাব</label>
+                    <select id="compare-book-2" onchange="loadComparativeData()" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm focus:outline-none focus:ring-1 focus:ring-brand-500">
+                        <option value="muslim" selected>সহীহ মুসলিম</option>
+                        <option value="bukhari">সহীহ আল-বুখারী</option>
+                        <option value="tirmidhi">জামে আত-তিরমিযী</option>
+                    </select>
+                </div>
+                <!-- Delete Topic button -->
+                <div class="flex items-end">
+                    <button id="delete-topic-btn" onclick="deleteCurrentCompareTopic()" class="hidden w-full py-2 bg-red-600/10 hover:bg-red-600/20 text-red-600 border border-red-200 dark:border-red-900/40 rounded-lg text-sm font-bold transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i> এই পুরো বিষয়খানা মুছুন
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Comparison Outputs -->
+        <div id="compare-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Book 1 Side -->
+            <div class="bg-white dark:bg-slate-950 p-6 rounded-2xl border border-stone-100 dark:border-slate-800/60 card-bg flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-stone-100 dark:border-slate-800 pb-3 mb-4">
+                        <h3 id="book-1-title" class="text-lg font-bold text-brand-800 dark:text-emerald-400">সহীহ আল-বুখারী</h3>
+                        <span id="book-1-meta" class="bg-slate-100 dark:bg-slate-800 text-xs px-2 py-1 rounded">হাদিস নং: ১</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase block mb-1">আরবি মতন (Arabic Text)</span>
+                            <p id="book-1-arabic" class="text-right text-lg md:text-xl font-serif text-slate-800 dark:text-slate-200 leading-loose bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-dashed border-stone-200 dark:border-slate-800 rtl">
+                                লোড হচ্ছে...
+                            </p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase block mb-1">বাংলা অনুবাদ (Bengali Translation)</span>
+                            <p id="book-1-bengali" class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                                লোড হচ্ছে...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-stone-100 dark:border-slate-800">
+                    <span class="text-xs font-bold text-slate-400 uppercase block mb-1">সনদ বিশ্লেষণ (Isnad)</span>
+                    <p id="book-1-isnad" class="text-xs text-brand-700 dark:text-emerald-300 font-semibold">
+                        লোড হচ্ছে...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Book 2 Side -->
+            <div class="bg-white dark:bg-slate-950 p-6 rounded-2xl border border-stone-100 dark:border-slate-800/60 card-bg flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-stone-100 dark:border-slate-800 pb-3 mb-4">
+                        <h3 id="book-2-title" class="text-lg font-bold text-amberGold">সহীহ মুসলিম</h3>
+                        <span id="book-2-meta" class="bg-slate-100 dark:bg-slate-800 text-xs px-2 py-1 rounded">হাদিস নং: ১৯০৭</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase block mb-1">আরবি মতন (Arabic Text)</span>
+                            <p id="book-2-arabic" class="text-right text-lg md:text-xl font-serif text-slate-800 dark:text-slate-200 leading-loose bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-dashed border-stone-200 dark:border-slate-800 rtl">
+                                লোড হচ্ছে...
+                            </p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase block mb-1">বাংলা অনুবাদ (Bengali Translation)</span>
+                            <p id="book-2-bengali" class="text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                                লোড হচ্ছে...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-stone-100 dark:border-slate-800">
+                    <span class="text-xs font-bold text-slate-400 uppercase block mb-1">সনদ বিশ্লেষণ (Isnad)</span>
+                    <p id="book-2-isnad" class="text-xs text-amber-700 dark:text-amber-400 font-semibold">
+                        লোড হচ্ছে...
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparative Commentary/Scholarly Review -->
+        <div id="compare-analysis-container" class="bg-amber-50/60 dark:bg-slate-900/40 border border-amber-100 dark:border-slate-800 p-6 md:p-8 rounded-2xl">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2 mb-4">
+                <i class="fa-solid fa-graduation-cap text-amberGold"></i> মুহাদ্দিসগণের তাহকীক ও তুলনামূলক পর্যালোচনা
+            </h3>
+            <div id="compare-analysis-text" class="space-y-4 text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                <p>লোড হচ্ছে...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: ISNAD TREE -->
+    <div id="tab-content-isnad" class="tab-pane hidden space-y-8">
+        <div class="bg-white dark:bg-slate-950 p-6 md:p-8 rounded-2xl border border-stone-100 dark:border-slate-800/60 card-bg">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">সনদ চেইন ও বর্ণনাকারী বিশ্লেষক</h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                        হাদিসের বর্ণনাসূত্র বা সনদ চেইনগুলোর ইন্টার-লিংক দেখুন। নিচের যেকোনো রাবীর উপর ক্লিক করে তার জীবনচরিত, নির্ভরযোগ্যতা মান (রাবী মানদণ্ড) ও শিক্ষকদের বিবরণ দেখুন।
+                    </p>
+                </div>
+                <!-- Dynamic inline add rawi when edit mode active -->
+                <button id="add-rawi-btn" onclick="openNewRawiModal()" class="hidden px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-semibold hover:bg-brand-700 transition">
+                    <i class="fa-solid fa-plus mr-1"></i> নতুন রাবী যোগ করুন
+                </button>
+            </div>
+
+            <!-- Isnad Tree selector -->
+            <div class="flex flex-wrap gap-2 mt-4" id="isnad-selector-btns">
+                <!-- Buttons rendered dynamically -->
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left Side: Interactive Tree representation -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-950 p-6 md:p-8 rounded-2xl border border-stone-100 dark:border-slate-800/60 card-bg flex flex-col justify-center items-center min-h-[450px]">
+                <h3 class="text-sm font-bold text-slate-400 mb-6 uppercase tracking-wider self-start">সনদ বা বর্ণনাসূত্র চেইন (Isnad Chain)</h3>
+                
+                <div id="isnad-nodes-container" class="flex flex-col items-center gap-6 w-full max-w-md">
+                    <!-- Tree dynamic content will insert here -->
+                </div>
+            </div>
+
+            <!-- Right Side: Narrator (Rawi) Bio and Evaluation Card -->
+            <div class="lg:col-span-5">
+                <div id="rawi-info-card" class="bg-gradient-to-b from-brand-900 to-brand-850 text-white p-6 md:p-8 rounded-2xl shadow-sm space-y-6 sticky top-28">
+                    <!-- Default State -->
+                    <div id="rawi-placeholder" class="text-center py-12">
+                        <i class="fa-solid fa-address-card text-5xl text-brand-300 opacity-60 mb-4"></i>
+                        <h3 class="text-lg font-bold">রাবীর বিবরণী</h3>
+                        <p class="text-xs text-brand-200 mt-2">বামে সনদ চেইন থেকে যেকোনো রাবীর নামের উপর ক্লিক করে তাঁর বিস্তারিত পরিচিতি এবং জারহ-তাদীল মানদণ্ড পর্যালোচনা করুন।</p>
+                    </div>
+
+                    <!-- Dynamic State (Initially Hidden) -->
+                    <div id="rawi-details" class="hidden space-y-4">
+                        <div class="flex justify-between items-start border-b border-brand-750 pb-3">
+                            <div>
+                                <h3 id="rawi-name" class="text-xl font-bold text-amber-300">ইমাম বুখারী (রহ.)</h3>
+                                <p id="rawi-era" class="text-xs text-brand-200">তৃতীয় হিজরি শতক</p>
+                            </div>
+                            <span id="rawi-status" class="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-md">সিকাহ (বিশ্বস্ত)</span>
+                        </div>
+
+                        <div class="space-y-2 text-sm text-brand-100">
+                            <p><strong>পূর্ণ নাম:</strong> <span id="rawi-fullname">আবু আব্দুল্লাহ মুহাম্মদ বিন ইসমাইল আল-বুখারী</span></p>
+                            <p><strong>জন্ম-মৃত্যু:</strong> <span id="rawi-dates">১৯৪ হিজরি - ২৫৬ হিজরি</span></p>
+                            <p><strong>বিখ্যাত শিক্ষকবৃন্দ:</strong> <span id="rawi-teachers">ইমাম ইবনুল মাদীনী, আহমাদ বিন হাম্বল</span></p>
+                            <p><strong>ইমামদের মূল্যায়ন:</strong> <span id="rawi-scholars">মুহাদ্দিসীনগণের সর্বসম্মত সিদ্ধান্তে আমিরুল মুমিনীন ফিল হাদিস।</span></p>
+                        </div>
+
+                        <div class="bg-brand-950/40 p-4 rounded-xl border border-brand-700/30 flex justify-between items-start">
+                            <div>
+                                <span class="text-xs font-bold text-amber-400 block mb-1">জারহ ওয়া তাদীল সারসংক্ষেপ</span>
+                                <p id="rawi-analysis" class="text-xs text-brand-200 leading-relaxed">
+                                    অত্যন্ত প্রখর স্মৃতির অধিকারী ও বিশ্বস্ত। বর্ণনাকারীদের যাচাই বাছাইয়ের ক্ষেত্রে তাঁর অনুসৃত নীতিমালা অত্যন্ত কঠোর।
+                                </p>
+                            </div>
+                            <!-- Delete specific Rawi -->
+                            <button id="delete-rawi-btn" onclick="deleteCurrentRawi()" class="hidden text-red-400 hover:text-red-500 ml-2 p-1">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: RESEARCH ARTICLES -->
+    <div id="tab-content-articles" class="tab-pane hidden space-y-8">
+        <div class="border-b border-stone-200 dark:border-slate-800 pb-4 flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">গবেষণা ও বুদ্ধিবৃত্তিক প্রবন্ধসমূহ</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">ঐতিহ্যবাহী মুহাদ্দিসগণের মানদণ্ড ও আধুনিক গবেষণার মিথস্ক্রিয়া</p>
+            </div>
+            <button id="add-art-btn-2" onclick="openNewArticleModal()" class="hidden px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-semibold hover:bg-brand-700 transition">
+                <i class="fa-solid fa-plus mr-1"></i> নতুন নিবন্ধ লিখুন
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="articles-main-grid">
+            <!-- Article Cards will dynamically render -->
+        </div>
+
+        <!-- Single Article Detail View Modal -->
+        <div id="article-detail-modal" class="hidden bg-white dark:bg-slate-950 p-6 md:p-10 rounded-2xl border border-brand-100 dark:border-slate-800 card-bg space-y-6">
+            <button onclick="closeArticle()" class="px-4 py-2 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-bold transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> তালিকায় ফিরে যান
+            </button>
+            <div class="space-y-4">
+                <div class="flex items-center gap-2">
+                    <span id="art-detail-category" class="bg-brand-100 dark:bg-brand-950 text-brand-800 dark:text-brand-300 text-xs px-2 py-1 rounded">শ্রেণী</span>
+                    <span id="art-detail-author" class="text-xs text-slate-400">লেখক: ড. অমুক</span>
+                </div>
+                <h1 id="art-detail-title" class="text-2xl md:text-4xl font-extrabold text-slate-900 dark:text-white">নিবন্ধ শিরোনাম</h1>
+                <div id="art-detail-content" class="text-slate-700 dark:text-slate-300 text-sm md:text-base leading-relaxed space-y-4 pt-4 border-t border-stone-100 dark:border-slate-800">
+                    <!-- Content dynamic -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: FORUM / Q&A -->
+    <div id="tab-content-forum" class="tab-pane hidden space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Forum Questions Side -->
+            <div class="lg:col-span-8 space-y-6">
+                <div class="border-b border-stone-200 dark:border-slate-800 pb-3">
+                    <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white">প্রশ্নোত্তর ও আলোচনা</h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">হাদিসের বিভিন্ন জটিল বিষয়ে গবেষকদের প্রশ্নোত্তর</p>
+                </div>
+
+                <!-- Discussion Items -->
+                <div class="space-y-4" id="forum-questions-list">
+                    <!-- Dynamic items rendered here -->
+                </div>
+            </div>
+
+            <!-- Ask a Question Column -->
+            <div class="lg:col-span-4">
+                <div class="bg-white dark:bg-slate-950 p-6 rounded-2xl border border-stone-100 dark:border-slate-800/60 card-bg sticky top-28 space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 border-b border-stone-100 dark:border-slate-800/60 pb-2">নতুন প্রশ্ন করুন</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">তুলনামূলক হাদিস বিশ্লেষণ বা কোনো সুনির্দিষ্ট হাদিসের নির্ভরযোগ্যতা নিয়ে আপনার যেকোনো জিজ্ঞাসা এখানে জমা দিন। আমাদের গবেষকদল দ্রুত জবাব প্রদান করবেন।</p>
+                    
+                    <form onsubmit="handleForumSubmit(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">আপনার নাম</label>
+                            <input type="text" id="forum-name" required placeholder="যেমন: তানভীর আহমেদ" 
+                                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">বিভাগ</label>
+                            <select id="forum-cat" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-brand-500">
+                                <option value="সনদ যাচাই">সনদ যাচাই</option>
+                                <option value="ফিকহী সমাধান">ফিকহী সমাধান</option>
+                                <option value="রিজাল শাস্ত্র">রিজাল শাস্ত্র</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">আপনার প্রশ্ন</label>
+                            <textarea id="forum-ques" required rows="3" placeholder="আপনার প্রশ্নটি স্পষ্ট ভাষায় লিখুন..." 
+                                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-brand-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition shadow-sm">
+                            প্রশ্ন জমা দিন
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 6: GLOSSARY -->
+    <div id="tab-content-glossary" class="tab-pane hidden space-y-8">
+        <div class="bg-white dark:bg-slate-950 p-6 md:p-8 rounded-2xl border border-stone-100 dark:border-slate-800/60 card-bg">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">হাদিস বিজ্ঞানের পরিভাষা কোষ</h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                        হাদিস ও রিজাল শাস্ত্রের জটিল পরিভাষাসমূহ সহজে ও সচিত্র বোঝার অভিধান।
+                    </p>
+                </div>
+                <button id="add-glossary-btn" onclick="openNewGlossaryModal()" class="hidden px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-semibold hover:bg-brand-700 transition">
+                    <i class="fa-solid fa-plus mr-1"></i> নতুন পরিভাষা যোগ করুন
+                </button>
+            </div>
+
+            <!-- Search Terms -->
+            <div class="relative w-full max-w-md mt-6">
+                <input type="text" id="glossary-search" placeholder="পরিভাষা খুঁজুন (যেমন: মুতাওয়াতির, মাওদু)..." 
+                    class="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 transition text-sm"
+                    oninput="filterGlossary()">
+                <i class="fa-solid fa-book-open absolute left-3.5 top-3 text-slate-400"></i>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="glossary-items-container">
+            <!-- Dynamic glossary list will insert here -->
+        </div>
+    </div>
+</main>
+
+<!-- MODALS FOR DYNAMIC INPUTS (EDIT MODE) -->
+<!-- Modal 1: Article Creator -->
+<div id="modal-article" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white">নতুন গবেষণা নিবন্ধ তৈরি করুন</h3>
+        <form onsubmit="handleCreateArticle(event)" class="space-y-4 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">নিবন্ধ শিরোনাম</label>
+                    <input type="text" id="new-art-title" required class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">লেখক</label>
+                    <input type="text" id="new-art-author" required placeholder="যেমন: ড. খালিদ সাইফুল্লাহ" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">শ্রেণী/ট্যাগ</label>
+                    <input type="text" id="new-art-cat" required placeholder="যেমন: উসুলুল হাদিস" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">পাঠের সময়সীমা</label>
+                    <input type="text" id="new-art-time" required placeholder="যেমন: ৮ মিনিট" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">সংক্ষিপ্ত পরিচিতি</label>
+                <textarea id="new-art-brief" required rows="2" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"></textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">সম্পূর্ণ নিবন্ধ কন্টেন্ট (HTML/টেক্সট সমর্থন করে)</label>
+                <textarea id="new-art-content" required rows="6" placeholder="<p>অনুচ্ছেদ ১</p><p>অনুচ্ছেদ ২</p>" class="w-full px-3 py-2 border rounded-lg font-mono dark:bg-slate-800 dark:border-slate-700"></textarea>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('modal-article')" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg">বাতিল</button>
+                <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-lg">প্রকাশ করুন</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal 2: Hadith Comparison Creator -->
+<div id="modal-compare" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-3xl w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white">নতুন তুলনামূলক বিষয় যোগ করুন</h3>
+        <form onsubmit="handleCreateCompare(event)" class="space-y-4 text-sm">
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">বিষয় বা শিরোনাম</label>
+                <input type="text" id="new-comp-title" required placeholder="যেমন: সালাতে বুকের ওপর হাত বাধা" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Book 1 Details -->
+                <div class="space-y-3 p-4 bg-slate-50 dark:bg-slate-950 rounded-xl border">
+                    <h4 class="font-bold text-brand-800 dark:text-emerald-400 border-b pb-1">প্রথম কিতাব সূত্র</h4>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">গ্রন্থের মেটা (হাদিস নং ইত্যাদি)</label>
+                        <input type="text" id="new-comp-meta1" required placeholder="সহীহ আল-বুখারী, হাদিস নং ১" class="w-full px-2 py-1.5 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">আরবি মতন (Arabic)</label>
+                        <textarea id="new-comp-arabic1" required rows="2" class="w-full px-2 py-1.5 border rounded-lg text-right rtl dark:bg-slate-800 dark:border-slate-700"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">বাংলা অনুবাদ</label>
+                        <textarea id="new-comp-bengali1" required rows="2" class="w-full px-2 py-1.5 border rounded-lg dark:bg-slate-800 dark:border-slate-700"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">সনদ বিবরণী</label>
+                        <input type="text" id="new-comp-isnad1" required placeholder="রাবী ১ ➔ রাবী ২..." class="w-full px-2 py-1.5 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+                    </div>
+                </div>
+
+                <!-- Book 2 Details -->
+                <div class="space-y-3 p-4 bg-slate-50 dark:bg-slate-950 rounded-xl border">
+                    <h4 class="font-bold text-amberGold border-b pb-1">দ্বিতীয় কিতাব সূত্র</h4>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">গ্রন্থের মেটা (হাদিস নং ইত্যাদি)</label>
+                        <input type="text" id="new-comp-meta2" required placeholder="সহীহ মুসলিম, হাদিস নং ১৯০৭" class="w-full px-2 py-1.5 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">আরবি মতন (Arabic)</label>
+                        <textarea id="new-comp-arabic2" required rows="2" class="w-full px-2 py-1.5 border rounded-lg text-right rtl dark:bg-slate-800 dark:border-slate-700"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">বাংলা অনুবাদ</label>
+                        <textarea id="new-comp-bengali2" required rows="2" class="w-full px-2 py-1.5 border rounded-lg dark:bg-slate-800 dark:border-slate-700"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">সনদ বিবরণী</label>
+                        <input type="text" id="new-comp-isnad2" required placeholder="রাবী ১ ➔ রাবী ২..." class="w-full px-2 py-1.5 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+                    </div>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">মুহাদ্দিসগণের তাহকীক ও তুলনামূলক পর্যালোচনা (HTML/টেক্সট সমর্থন করে)</label>
+                <textarea id="new-comp-analysis" required rows="3" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"></textarea>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('modal-compare')" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg">বাতিল</button>
+                <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-lg">বিষয় যুক্ত করুন</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal 3: Glossary Creator -->
+<div id="modal-glossary" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white">নতুন পরিভাষা সংযোজন</h3>
+        <form onsubmit="handleCreateGlossary(event)" class="space-y-4 text-sm">
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">পরিভাষার নাম</label>
+                <input type="text" id="new-g-term" required placeholder="যেমন: মুতাওয়াতির (Mutawatir)" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">বিভাগ বা ট্যাগ</label>
+                <input type="text" id="new-g-cat" required placeholder="যেমন: বর্ণনাসূত্র অনুযায়ী" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">বিস্তারিত সংজ্ঞা</label>
+                <textarea id="new-g-def" required rows="4" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"></textarea>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('modal-glossary')" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg">বাতিল</button>
+                <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-lg">যোগ করুন</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal 4: Rawi/Narrator Creator -->
+<div id="modal-rawi" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white">সনদের নতুন রাবী বিবরণী</h3>
+        <form onsubmit="handleCreateRawi(event)" class="space-y-4 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">নাম (সংক্ষিপ্ত)</label>
+                    <input type="text" id="new-r-name" required placeholder="যেমন: ইমাম বুখারী (রহ.)" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">হিজরি শতক/যুগ</label>
+                    <input type="text" id="new-r-era" required placeholder="যেমন: তৃতীয় হিজরি শতক" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">পূর্ণ নাম</label>
+                    <input type="text" id="new-r-fullname" required class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">জন্ম ও মৃত্যু তারিখ</label>
+                    <input type="text" id="new-r-dates" required class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">মানদণ্ড/স্ট্যাটাস</label>
+                <input type="text" id="new-r-status" required placeholder="যেমন: সিকাহ (বিশ্বস্ত)" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">বিখ্যাত শিক্ষকবৃন্দ</label>
+                <input type="text" id="new-r-teachers" required class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">অন্যান্য মুহাদ্দিসদের মূল্যায়ন</label>
+                <textarea id="new-r-scholars" required rows="2" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"></textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1">জারহ ওয়া তাদীল সারসংক্ষেপ</label>
+                <textarea id="new-r-analysis" required rows="2" class="w-full px-3 py-2 border rounded-lg dark:bg-slate-800 dark:border-slate-700"></textarea>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('modal-rawi')" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg">বাতিল</button>
+                <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-lg">রাবী ডাটা সংরক্ষণ করুন</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- FOOTER START -->
+<footer class="bg-brand-900 text-stone-300 border-t border-brand-800 transition-colors duration-300 mt-16">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="space-y-4">
+            <h3 class="text-xl font-bold text-white">তুলনামূলক হাদিস অধ্যয়ন</h3>
+            <p class="text-xs text-stone-400 leading-relaxed">
+                ঐতিহ্যবাহী ইসলামী জ্ঞানতত্ত্ব ও আধুনিক তুলনামূলক শাস্ত্রীয় বিশ্লেষণের এক অনন্য নির্ভরযোগ্য উন্মুক্ত বিশ্বকোষ ও বুদ্ধিবৃত্তিক ফোরাম।
+            </p>
+            <div class="flex gap-3 text-lg">
+                <a href="#" class="hover:text-amber-400 transition"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#" class="hover:text-amber-400 transition"><i class="fa-brands fa-x-twitter"></i></a>
+                <a href="#" class="hover:text-amber-400 transition"><i class="fa-brands fa-youtube"></i></a>
+                <a href="#" class="hover:text-amber-400 transition"><i class="fa-solid fa-rss"></i></a>
+            </div>
+        </div>
+
+        <div>
+            <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4 border-l-2 border-amber-400 pl-2">গুরুত্বপূর্ণ সংযোগসমূহ</h4>
+            <ul class="space-y-2 text-xs">
+                <li><a href="#" onclick="switchTab('home')" class="hover:text-white hover:underline transition">হোমপেজ</a></li>
+                <li><a href="#" onclick="switchTab('compare')" class="hover:text-white hover:underline transition">হাদিস তুলনাকারী</a></li>
+                <li><a href="#" onclick="switchTab('isnad')" class="hover:text-white hover:underline transition">সনদ চেইন বিশ্লেষক</a></li>
+                <li><a href="#" onclick="switchTab('articles')" class="hover:text-white hover:underline transition">গবেষণা প্রবন্ধসমূহ</a></li>
+                <li><a href="#" onclick="switchTab('forum')" class="hover:text-white hover:underline transition">প্রশ্নোত্তর ফোরাম</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4 border-l-2 border-amber-400 pl-2">হাদিস গ্রন্থাবলী</h4>
+            <ul class="space-y-2 text-xs">
+                <li><a href="#" class="hover:text-white hover:underline transition">সহীহ আল-বুখারী</a></li>
+                <li><a href="#" class="hover:text-white hover:underline transition">সহীহ মুসলিম</a></li>
+                <li><a href="#" class="hover:text-white hover:underline transition">জামে আত-তিরমিযী</a></li>
+                <li><a href="#" class="hover:text-white hover:underline transition">সুনান আবু দাউদ</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4 border-l-2 border-amber-400 pl-2">যোগাযোগ ও পরামর্শ</h4>
+            <p class="text-xs text-stone-400 leading-relaxed mb-4">
+                আমাদের ইমেইল করুন অথবা যেকোনো ধরণের গবেষণামূলক প্রবন্ধ বা পরামর্শ পাঠাতে আমাদের সাথে যোগাযোগ করুন।
+            </p>
+            <p class="text-xs text-stone-200">
+                <i class="fa-solid fa-envelope mr-1 text-amber-400"></i> info@hadithcomparative.org
+            </p>
+        </div>
+    </div>
+
+    <!-- Copyright -->
+    <div class="border-t border-brand-850 py-6 text-center text-xs text-stone-400">
+        <p>&copy; ২০২৬ তুলনামূলক হাদিস অধ্যয়ন। সর্বস্বত্ব সংরক্ষিত।</p>
+    </div>
+</footer>
+<!-- FOOTER END -->
+
+
+<!-- JAVASCRIPT STATE & DEFAULTS -->
+<script>
+// Default Data definition when storage is empty
+const DEFAULT_ARTICLES = [
+    {
+        id: 'art-1',
+        title: "সনদের গ্রহণযোগ্যতা ও রাবী মূল্যায়ন তত্ত্বে 'জারহ ওয়া তাদীল'-এর তুলনামূলক বিচার",
+        author: "ড. খালিদ সাইফুল্লাহ আল-মাদানী",
+        category: "উসুলুল হাদিস",
+        time: "১০ মিনিট",
+        brief: "হাদিস শাস্ত্রের অন্যতম জটিল ও সূক্ষ্ম একটি দিক হলো ইলমুর রিজাল বা বর্ণনাকারীদের জীবন চরিত। ইমামগণের রাবী মূল্যায়নের মানদণ্ড কীভাবে পরিবর্তিত হয়েছে তার চুলচেরা বিশ্লেষণ।",
+        content: `
+            <p><strong>১. ভূমিকা ও মূলনীতি:</strong> হাদিস শাস্ত্রের ইতিহাসে 'জারহ ওয়া তাদীল' (সমালোচনা ও গুণকীর্তন) একটি অনন্য ও অত্যন্ত সংবেদনশীল বিজ্ঞান। এটি মূলত একজন বর্ণনাকারীর বিশ্বস্ততা ও নির্ভরযোগ্যতা পরিমাপের জন্য ব্যবহৃত একটি ঐতিহাসিক ফিল্টার।</p>
+            <p><strong>২. ইমামগণের শ্রেণীকরণ:</strong> রাবী মূল্যায়নের ক্ষেত্রে ইমামদের তিনটি মৌলিক শ্রেণীতে ভাগ করা যায়:</p>
+            <ul class="list-disc pl-5 space-y-2 mt-2">
+                <li><strong>মুতাসাদ্দিত (কঠোর):</strong> যেমন ইমাম নাসায়ী, আবু হাতিম আল-রাযী।</li>
+                <li><strong>মুতাদিল (ভারসাম্যপূর্ণ):</strong> যেমন ইমাম বুখারী ও ইমাম ইবনে হাজার আসকালানী।</li>
+                <li><strong>মুতাসাহিল (শিথিল):</strong> যেমন ইমাম তিরমিযী ও ইবনে হিব্বান।</li>
+            </ul>
+        `
+    },
+    {
+        id: 'art-2',
+        title: "খবর-ই-ওয়াহিদ বা একক বর্ণনার উপর আমল করার যৌক্তিক ও শারঈ ভিত্তি",
+        author: "মুফতি যুবায়ের আহমেদ",
+        category: "তাহকীক ও বিশ্লেষণ",
+        time: "৭ মিনিট",
+        brief: "আকিদা ও আহকামের ক্ষেত্রে খবর-ই-ওয়াহিদ কতটা গ্রহণযোগ্য? প্রাচীন ফিকহী মাযহাব ও মুহাদ্দিসগণের দৃষ্টিভঙ্গির তুলনামূলক বিশ্লেষণ।",
+        content: `
+            <p><strong>খবর-ই-ওয়াহিদ কী?</strong> যে হাদিস মুতাওয়াতির (বহুজন কর্তৃক বর্ণিত) স্তরে পৌঁছায়নি, তাকে খবর-ই-ওয়াহিদ বলে।</p>
+            <p class="mt-2">হানাফী, শাফেয়ী, মালিকী ও হাম্বলী চার মাযহাবের ইমামগণের সর্বসম্মত মতানুযায়ী, যদি কোনো একক বর্ণনার সনদ বিশুদ্ধ হয়, তবে তার উপর আমল করা ওয়াজিব বা আবশ্যিক।</p>
+        `
+    }
+];
+
+const DEFAULT_COMPARISONS = {
+    niyyah: {
+        id: 'niyyah',
+        title: "১. নিয়ত বা ইচ্ছা (ইখলাস)",
+        bukhari: {
+            meta: "সহীহ আল-বুখারী, হাদিস নং ১",
+            arabic: "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى...",
+            bengali: "'সমস্ত কাজের ফলাফল কেবল নিয়তের উপর নির্ভরশীল। আর প্রত্যেক ব্যক্তি তার নিয়ত অনুযায়ী যা ইচ্ছা করেছে তা-ই পাবে।' ",
+            isnad: "আল-হামিদী ➔ সুফিয়ান ➔ ইয়াহইয়া ইবনে সাঈদ ➔ মুহাম্মদ ইবনে ইব্রাহিম ➔ আলকামা ➔ উমর ইবনুল খাত্তাব ➔ রাসূলুল্লাহ (সা.)।"
+        },
+        muslim: {
+            meta: "সহীহ মুসলিম, হাদিস নং ১৯০৭",
+            arabic: "إِنَّمَا الأَعْمَالُ بِالنِّيَّةِ، وَإِنَّمَا لِامْرِئٍ مَا نَوَى...",
+            bengali: "'নিশ্চয়ই সমস্ত আমল নিয়তের সাথে জড়িত। আর মানুষ তা-ই পাবে যার সে নিয়ত করবে।' ",
+            isnad: "আব্দুল্লাহ ইবনে মাসলামা ➔ মালিক ➔ ইয়াহইয়া ইবনে সাঈদ ➔ মুহাম্মদ ইবনে ইব্রাহিম ➔ আলকামা ➔ উমর ইবনুল খাত্তাব ➔ রাসূলুল্লাহ (সা.)।"
+        },
+        tirmidhi: {
+            meta: "জামে আত-তিরমিযী, হাদিস নং ১৬৪৭",
+            arabic: "إِنَّمَا الأَعْمَالُ بِالنِّيَّةِ...",
+            bengali: "'সমস্ত আমল নিয়ত অনুযায়ী বিচার্য হবে...।' ",
+            isnad: "আবু মুসা আল-আনসারী ➔ মোয়াজ বিন হিশাম ➔ ইয়াহইয়া ইবনে সাঈদ ➔ মুহাম্মদ ইবনে..."
+        },
+        analysis: `
+            <p><strong>শব্দগত পার্থক্য:</strong> বুখারীতে বহুবচন 'بِالنِّيَّاتِ' ও মুসলিমে একবচন 'بِالنِّيَّةِ' বর্ণিত হয়েছে। ইমাম বুখারী একে ইখলাসের শিক্ষা দিতে গ্রন্থের শুরুতে এনেছেন, আর ইমাম মুসলিম রাষ্ট্র পরিচালনার অধ্যায়ে এনেছেন গুরুত্ব বোঝাতে।</p>
+        `
+    }
+};
+
+const DEFAULT_RAWIS = {
+    'bukhari': {
+        id: 'bukhari',
+        name: 'ইমাম আল-বুখারী (রহ.)',
+        era: 'তৃতীয় হিজরি শতক',
+        status: 'আমিরুল মুমিনীন ফিল হাদিস',
+        fullname: 'আবু আব্দুল্লাহ মুহাম্মদ ইবনে ইসমাইল আল-বুখারী',
+        dates: '১৯৪ হিজরি - ২৫৬ হিজরি',
+        teachers: 'ইমাম আলী ইবনুল মাদীনী, ইমাম আহমাদ ইবনে হাম্বল',
+        scholars: 'মুহাদ্দিসীনগণের সর্বসম্মত সিদ্ধান্তে তিনি হাদিস শাস্ত্রের সর্বশ্রেষ্ঠ সম্রাট।',
+        analysis: 'অত্যন্ত প্রখর মেধার অধিকারী। হাদিস গ্রহণে তাঁর শর্তসমূহ সর্বাধিক কঠোর।'
+    },
+    'maliq': {
+        id: 'maliq',
+        name: 'ইমাম মালিক ইবনে আনাস (রহ.)',
+        era: 'দ্বিতীয় হিজরি শতক',
+        status: 'ইমাম দারুল হিজরাহ',
+        fullname: 'মালিক ইবনে আনাস ইবনে মালিক আল-আসবাহী',
+        dates: '৯৩ হিজরি - ১৭৯ হিজরি',
+        teachers: 'নাফে মাওলা ইবনে উমর, ইবনে শিহাব আল-জুহরী',
+        scholars: 'মদীনার সর্বশ্রেষ্ঠ ফকীহ এবং প্রথম যুগের সুসংগঠিত হাদিস গ্রন্থ "আল-মুয়াত্তা"-এর প্রণেতা।',
+        analysis: 'মদীনার বর্ণনাকারীদের যাচাইয়ের ক্ষেত্রে অত্যন্ত সুনির্দিষ্ট মাপকাঠি ধারণ করতেন।'
+    }
+};
+
+const DEFAULT_ISNAD_CHAINS = {
+    niyyah: [
+        { id: 'bukhari', name: 'ইমাম বুখারী (রহ.)', status: 'সংকলক' },
+        { id: 'maliq', name: 'ইমাম মালিক (রহ.)', status: 'প্রধান শিক্ষক' }
+    ]
+};
+
+const DEFAULT_GLOSSARY = [
+    {
+        id: 'g-1',
+        term: 'মুতাওয়াতির (Mutawatir)',
+        category: 'বর্ণনাসূত্র অনুযায়ী',
+        definition: 'যে হাদিস প্রতি যুগে ও প্রতি স্তরে এত বিপুল সংখ্যক রাবী বর্ণনা করেছেন যে, তাদের সকলের পক্ষে কোনো ভুল বা মিথ্যা তথ্যে একমত হওয়া অসম্ভব।'
+    },
+    {
+        id: 'g-2',
+        term: 'সহীহ (Sahih)',
+        category: 'গ্রহণযোগ্যতা অনুযায়ী',
+        definition: 'যে হাদিসের সনদটি প্রথম থেকে শেষ পর্যন্ত সম্পূর্ণ সংযুক্ত এবং বর্ণনাকারীগণ চরিত্র ও মেধার বিচারে অত্যন্ত সৎ ও প্রখর স্মৃতিসম্পন্ন।'
+    }
+];
+
+const DEFAULT_FORUM = [
+    {
+        id: 'f-1',
+        category: 'ফিকহী সমাধান',
+        user: 'তারিকুল ইসলাম',
+        status: 'উত্তর প্রদান করা হয়েছে',
+        question: 'সালাতে হাত বাঁধার হাদিসসমূহের মধ্যে কোনটি তুলনামূলকভাবে অগ্রগণ্য?',
+        answer: 'বুকে ও নাভির নিচে উভয় প্রকার হাদিসই বর্ণিত আছে। বুখারীর বর্ণনা অনুযায়ী ডান হাত বাম হাতের বাহুর উপর রাখার নির্দেশ স্পষ্ট। স্ব স্ব মাযহাবের ইমামদের নিকট সবগুলোর চমৎকার যৌক্তিক গ্রহণযোগ্যতা রয়েছে।'
+    }
+];
+
+// Initialize State from LocalStorage or Load Defaults
+let articles = JSON.parse(localStorage.getItem('hd_articles')) || [...DEFAULT_ARTICLES];
+let comparisons = JSON.parse(localStorage.getItem('hd_comparisons')) || {...DEFAULT_COMPARISONS};
+let rawis = JSON.parse(localStorage.getItem('hd_rawis')) || {...DEFAULT_RAWIS};
+let isnadChains = JSON.parse(localStorage.getItem('hd_isnadChains')) || {...DEFAULT_ISNAD_CHAINS};
+let glossary = JSON.parse(localStorage.getItem('hd_glossary')) || [...DEFAULT_GLOSSARY];
+let forum = JSON.parse(localStorage.getItem('hd_forum')) || [...DEFAULT_FORUM];
+
+let adminMode = false;
+let currentTheme = 'light';
+let activeConfirmAction = null;
+
+// Save state function
+function saveAllState() {
+    localStorage.setItem('hd_articles', JSON.stringify(articles));
+    localStorage.setItem('hd_comparisons', JSON.stringify(comparisons));
+    localStorage.setItem('hd_rawis', JSON.stringify(rawis));
+    localStorage.setItem('hd_isnadChains', JSON.stringify(isnadChains));
+    localStorage.setItem('hd_glossary', JSON.stringify(glossary));
+    localStorage.setItem('hd_forum', JSON.stringify(forum));
+}
+</script>
+
+<!-- JAVASCRIPT RENDERING LOGIC -->
+<script>
+// Main initialization on window load
+window.onload = function() {
+    renderArticles();
+    renderHeroArticle();
+    renderGlossary();
+    renderForum();
+    populateCompareDropdown();
+    buildIsnadSelector();
+    updateThemeUI();
+    showToast('তুলনামূলক হাদিস অধ্যয়ন প্ল্যাটফর্মে স্বাগতম!', 'success');
+};
+
+// Admin Mode toggle
+function toggleAdminMode() {
+    adminMode = !adminMode;
+    const btn = document.getElementById('admin-toggle');
+    const text = document.getElementById('admin-text');
+    const pulse = document.getElementById('admin-pulse');
+
+    if (adminMode) {
+        text.innerText = "সম্পাদনা মোড: চালু";
+        btn.classList.remove('bg-amber-500/20', 'text-amber-300', 'border-amber-500/30');
+        btn.classList.add('bg-red-600', 'text-white', 'border-red-700');
+        pulse.classList.remove('bg-red-500');
+        pulse.classList.add('bg-white');
+        showToast('সম্পাদনা মোড সক্রিয় করা হয়েছে। এখন আপনি যেকোনো কন্টেন্ট মুছতে বা নতুন কন্টেন্ট যোগ করতে পারবেন।', 'success');
+    } else {
+        text.innerText = "সম্পাদনা মোড: বন্ধ";
+        btn.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-500/30');
+        btn.classList.remove('bg-red-600', 'text-white', 'border-red-700');
+        pulse.classList.add('bg-red-500');
+        pulse.classList.remove('bg-white');
+        showToast('সম্পাদনা মোড নিষ্ক্রিয় করা হয়েছে।', 'success');
+    }
+
+    // Toggle administrative button visibilities
+    toggleAdminUI();
+}
+
+function toggleAdminUI() {
+    const adminElements = [
+        'add-art-btn', 'add-art-btn-2', 'add-compare-btn', 'delete-topic-btn', 
+        'add-rawi-btn', 'add-glossary-btn', 'delete-rawi-btn'
+    ];
+    adminElements.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            if (adminMode) el.classList.remove('hidden');
+            else el.classList.add('hidden');
+        }
+    });
+
+    // Re-render to show/hide delete buttons on list cards
+    renderArticles();
+    renderHeroArticle();
+    renderGlossary();
+    renderForum();
+}
+
+// Render dynamic articles in main tab grid
+function renderArticles() {
+    const grid = document.getElementById('articles-main-grid');
+    if (!grid) return;
+    
+    if (articles.length === 0) {
+        grid.innerHTML = `
+            <div class="col-span-full text-center py-12 text-slate-400">
+                <i class="fa-solid fa-folder-open text-4xl mb-2"></i>
+                <p>কোনো নিবন্ধ সংকলন পাওয়া যায়নি।</p>
+            </div>
+        `;
+        return;
+    }
+
+    grid.innerHTML = '';
+    articles.forEach(art => {
+        const card = document.createElement('div');
+        card.className = "bg-white dark:bg-slate-950 border border-stone-100 dark:border-slate-800/60 p-6 rounded-2xl flex flex-col justify-between hover:shadow-md transition card-bg relative";
+        
+        // Inline delete button if admin mode is true
+        const deleteBtn = adminMode ? `
+            <button onclick="triggerDeleteArticle('${art.id}')" class="absolute top-4 right-4 text-red-500 hover:text-red-700 transition" title="নিবন্ধটি মুছুন">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        ` : '';
+
+        card.innerHTML = `
+            ${deleteBtn}
+            <div>
+                <div class="flex items-center justify-between mb-3 pr-6">
+                    <span class="bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 text-[10px] uppercase font-bold px-2 py-0.5 rounded">${art.category}</span>
+                    <span class="text-slate-400 text-[11px]"><i class="fa-regular fa-clock mr-1"></i>${art.time}</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 hover:text-brand-600 transition cursor-pointer pr-4" onclick="openArticle('${art.id}')">${art.title}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 mb-4">${art.brief}</p>
+            </div>
+            <div class="border-t border-stone-100 dark:border-slate-800/60 pt-3 mt-3 flex items-center justify-between text-xs text-slate-500">
+                <span>লেখক: ${art.author}</span>
+                <button onclick="openArticle('${art.id}')" class="text-brand-600 dark:text-emerald-400 font-bold hover:underline">পড়ুন <i class="fa-solid fa-angle-right"></i></button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+
+    // Also populate brief list in Home tab
+    renderHomeArticleList();
+}
+
+// Render dynamic brief articles on homepage
+function renderHomeArticleList() {
+    const briefContainer = document.getElementById('articles-brief-container');
+    if (!briefContainer) return;
+
+    if (articles.length === 0) {
+        briefContainer.innerHTML = '<p class="text-center py-6 text-slate-400 text-xs">কোনো সাম্প্রতিক গবেষণা পাওয়া যায়নি।</p>';
+        return;
+    }
+
+    briefContainer.innerHTML = '';
+    articles.slice(0, 3).forEach(art => {
+        const item = document.createElement('div');
+        item.className = "bg-white dark:bg-slate-950 border border-stone-100 dark:border-slate-800/60 p-6 rounded-2xl flex flex-col md:flex-row gap-6 hover:shadow-sm transition card-bg relative";
+        
+        const deleteBtn = adminMode ? `
+            <button onclick="triggerDeleteArticle('${art.id}')" class="absolute top-4 right-4 text-red-500 hover:text-red-700 transition" title="নিবন্ধটি মুছুন">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        ` : '';
+
+        item.innerHTML = `
+            ${deleteBtn}
+            <div class="md:w-1/3 h-32 md:h-auto rounded-xl bg-gradient-to-br from-brand-800 to-brand-500 text-white flex flex-col justify-center items-center p-4 text-center">
+                <i class="fa-solid fa-feather text-2xl mb-1 opacity-80"></i>
+                <span class="text-[9px] uppercase font-semibold tracking-wider opacity-90">${art.category}</span>
+            </div>
+            <div class="md:w-2/3 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase">${art.category}</span>
+                    <h4 class="text-lg font-bold text-slate-900 dark:text-white mt-1 mb-2 hover:text-brand-600 transition cursor-pointer pr-4" onclick="openArticle('${art.id}')">
+                        ${art.title}
+                    </h4>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 line-clamp-2">
+                        ${art.brief}
+                    </p>
+                </div>
+                <div class="flex items-center justify-between mt-4 pt-4 border-t border-stone-100 dark:border-slate-800/60 text-xs text-slate-500">
+                    <span>লেখক: ${art.author}</span>
+                    <span>${art.time} রিড</span>
+                </div>
+            </div>
+        `;
+        briefContainer.appendChild(item);
+    });
+}
+
+// Render first featured article in the hero highlight section
+function renderHeroArticle() {
+    const container = document.getElementById('hero-article-container');
+    if (!container) return;
+
+    if (articles.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-10 text-slate-400">
+                <i class="fa-solid fa-folder-open text-4xl mb-2"></i>
+                <p>কোনো ফিচার্ড নিবন্ধ পাওয়া যায়নি। উপরে 'সম্পাদনা মোড' চালু করে নতুন নিবন্ধ যোগ করুন।</p>
+            </div>
+        `;
+        return;
+    }
+
+    const first = articles[0];
+    container.innerHTML = `
+        <div class="relative">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400 text-xs px-2.5 py-1 rounded-md font-semibold tracking-wider uppercase">ফিচার্ড নিবন্ধ</span>
+                <span class="text-slate-400 text-xs">• ${first.time} পাঠ</span>
+            </div>
+            <h2 class="text-2xl md:text-4xl font-extrabold text-slate-900 dark:text-white leading-snug mb-4 hover:text-brand-600 dark:hover:text-emerald-400 transition cursor-pointer" onclick="openArticle('${first.id}')">
+                ${first.title}
+            </h2>
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-sm md:text-base mb-6">
+                ${first.brief}
+            </p>
+        </div>
+        <div class="flex items-center justify-between border-t border-stone-100 dark:border-slate-800/80 pt-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-brand-100 dark:bg-brand-950 flex items-center justify-center text-brand-800 dark:text-brand-300 font-bold">
+                    গ
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">${first.author}</p>
+                    <p class="text-xs text-slate-500">গবেষক প্যানেল</p>
+                </div>
+            </div>
+            <button onclick="openArticle('${first.id}')" class="text-brand-600 dark:text-emerald-400 hover:text-brand-800 font-semibold text-sm flex items-center gap-1 group">
+                সম্পূর্ণ পড়ুন <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+            </button>
+        </div>
+    `;
+}
+
+// Open specific article
+function openArticle(artId) {
+    const article = articles.find(a => a.id === artId);
+    if (!article) return;
+
+    document.getElementById('articles-main-grid').classList.add('hidden');
+    
+    const detailModal = document.getElementById('article-detail-modal');
+    detailModal.classList.remove('hidden');
+
+    document.getElementById('art-detail-category').innerText = article.category;
+    document.getElementById('art-detail-author').innerText = `লেখক: ${article.author} | পাঠের সময়: ${article.time}`;
+    document.getElementById('art-detail-title').innerText = article.title;
+    document.getElementById('art-detail-content').innerHTML = article.content;
+
+    switchTab('articles');
+}
+
+function closeArticle() {
+    document.getElementById('article-detail-modal').classList.add('hidden');
+    document.getElementById('articles-main-grid').classList.remove('hidden');
+}
+</script>
+
+<!-- COMPARER & ISNAD SCRIPTS -->
+<script>
+// Populates drop-down items for Hadith comparison dynamically
+function populateCompareDropdown() {
+    const selector = document.getElementById('compare-topic');
+    if (!selector) return;
+
+    selector.innerHTML = '';
+    const keys = Object.keys(comparisons);
+
+    if (keys.length === 0) {
+        selector.innerHTML = '<option value="">কোনো তুলনা বিষয় নেই</option>';
+        document.getElementById('compare-container').innerHTML = `
+            <div class="col-span-full text-center py-12 bg-white dark:bg-slate-950 border rounded-2xl">
+                <i class="fa-solid fa-scale-unbalanced-flipped text-4xl text-slate-300 mb-2"></i>
+                <p class="text-slate-500">কোনো তুলনা কন্টেন্ট নেই। সম্পাদনা মোড অন করে নতুন বিষয় যুক্ত করুন।</p>
+            </div>
+        `;
+        document.getElementById('compare-analysis-container').classList.add('hidden');
+        return;
+    } else {
+        document.getElementById('compare-analysis-container').classList.remove('hidden');
+    }
+
+    keys.forEach(key => {
+        const option = document.createElement('option');
+        option.value = key;
+        option.innerText = comparisons[key].title;
+        selector.appendChild(option);
+    });
+
+    // Refresh comparative screen
+    loadComparativeData();
+}
+
+// Load comparison details of currently selected topic
+function loadComparativeData() {
+    const topicKey = document.getElementById('compare-topic').value;
+    if (!topicKey || !comparisons[topicKey]) return;
+
+    const topic = comparisons[topicKey];
+    const book1Key = document.getElementById('compare-book-1').value;
+    const book2Key = document.getElementById('compare-book-2').value;
+
+    // Load Book 1 Details
+    const b1Data = topic[book1Key] || { meta: 'অনুসন্ধানহীন', arabic: 'মতন বা অনুবাদ অনুপস্থিত।', bengali: 'অনুপস্থিত।', isnad: 'অনুপস্থিত।' };
+    document.getElementById('book-1-title').innerText = getBookName(book1Key);
+    document.getElementById('book-1-meta').innerText = b1Data.meta;
+    document.getElementById('book-1-arabic').innerText = b1Data.arabic;
+    document.getElementById('book-1-bengali').innerText = b1Data.bengali;
+    document.getElementById('book-1-isnad').innerText = b1Data.isnad;
+
+    // Load Book 2 Details
+    const b2Data = topic[book2Key] || { meta: 'অনুসন্ধানহীন', arabic: 'মতন বা অনুবাদ অনুপস্থিত।', bengali: 'অনুপস্থিত।', isnad: 'অনুপস্থিত।' };
+    document.getElementById('book-2-title').innerText = getBookName(book2Key);
+    document.getElementById('book-2-meta').innerText = b2Data.meta;
+    document.getElementById('book-2-arabic').innerText = b2Data.arabic;
+    document.getElementById('book-2-bengali').innerText = b2Data.bengali;
+    document.getElementById('book-2-isnad').innerText = b2Data.isnad;
+
+    // Analysis
+    document.getElementById('compare-analysis-text').innerHTML = topic.analysis;
+}
+
+function getBookName(key) {
+    switch (key) {
+        case 'bukhari': return 'সহীহ আল-বুখারী';
+        case 'muslim': return 'সহীহ মুসলিম';
+        case 'tirmidhi': return 'জামে আত-তিরমিযী';
+        default: return 'অন্যান্য গ্রন্থ';
+    }
+}
+
+// Build list of Isnad Selector tabs
+function buildIsnadSelector() {
+    const container = document.getElementById('isnad-selector-btns');
+    if (!container) return;
+
+    container.innerHTML = '';
+    const keys = Object.keys(isnadChains);
+
+    if (keys.length === 0) {
+        container.innerHTML = '<span class="text-xs text-slate-400">কোনো সনদ তালিকা সংজ্ঞায়িত করা নেই।</span>';
+        document.getElementById('isnad-nodes-container').innerHTML = `
+            <div class="text-center py-6 text-slate-400">
+                <i class="fa-solid fa-network-wired text-3xl mb-2"></i>
+                <p>কোনো সনদ নেটওয়ার্ক নেই।</p>
+            </div>
+        `;
+        return;
+    }
+
+    keys.forEach((key, idx) => {
+        const btn = document.createElement('button');
+        btn.onclick = () => {
+            // Unselect previous
+            document.querySelectorAll('.isnad-sel-btn').forEach(b => b.className = "isnad-sel-btn px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-lg transition hover:bg-slate-200");
+            btn.className = "isnad-sel-btn px-4 py-2 bg-brand-600 text-white text-xs font-bold rounded-lg transition";
+            buildIsnadTree(key);
+        };
+        btn.className = idx === 0 
+            ? "isnad-sel-btn px-4 py-2 bg-brand-600 text-white text-xs font-bold rounded-lg transition" 
+            : "isnad-sel-btn px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-lg transition hover:bg-slate-200";
+        btn.innerText = comparisons[key] ? comparisons[key].title : `সনদ চেইন: ${key}`;
+        container.appendChild(btn);
+    });
+
+    // Auto-generate first key
+    buildIsnadTree(keys[0]);
+}
+
+// Generate the beautiful interactive Tree Representation of Isnad Nodes
+function buildIsnadTree(hadithKey) {
+    const container = document.getElementById('isnad-nodes-container');
+    if (!container) return;
+
+    container.innerHTML = '';
+    const chain = isnadChains[hadithKey];
+
+    if (!chain || chain.length === 0) {
+        container.innerHTML = '<p class="text-slate-400 text-xs py-10">এই বিষয়ের জন্য কোনো বর্ণনাকারী সনদ চেইন সংজ্ঞায়িত করা হয়নি।</p>';
+        return;
+    }
+
+    chain.forEach((node, idx) => {
+        const rawiElement = document.createElement('div');
+        rawiElement.className = "flex flex-col items-center w-full";
+        
+        rawiElement.innerHTML = `
+            <div onclick="showRawiDetails('${node.id}')" class="w-full max-w-[280px] p-4 bg-slate-50 dark:bg-slate-900 hover:bg-brand-50 dark:hover:bg-brand-950/60 border border-stone-200 dark:border-slate-800 rounded-xl flex items-center justify-between cursor-pointer transition transform hover:-translate-y-0.5 shadow-sm active:scale-95">
+                <div class="flex items-center gap-3">
+                    <span class="w-6 h-6 rounded-full bg-brand-500 text-white text-[10px] font-bold flex items-center justify-center">${chain.length - idx}</span>
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200">${node.name}</h4>
+                        <span class="text-[9px] text-slate-500 uppercase">${node.status}</span>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+            </div>
+        `;
+        container.appendChild(rawiElement);
+
+        // Visual down arrow
+        if (idx < chain.length - 1) {
+            const arrow = document.createElement('div');
+            arrow.className = "text-slate-400 text-sm animate-pulse my-1";
+            arrow.innerHTML = `<i class="fa-solid fa-arrow-down-long"></i>`;
+            container.appendChild(arrow);
+        }
+    });
+
+    // Automatically load details of the first narrator in chain
+    showRawiDetails(chain[0].id);
+}
+
+// Display selected rawi biocard
+let currentRawiId = null;
+function showRawiDetails(rawiId) {
+    const rawi = rawis[rawiId];
+    currentRawiId = rawiId;
+
+    if (!rawi) {
+        document.getElementById('rawi-placeholder').classList.remove('hidden');
+        document.getElementById('rawi-details').classList.add('hidden');
+        return;
+    }
+
+    document.getElementById('rawi-placeholder').classList.add('hidden');
+    document.getElementById('rawi-details').classList.remove('hidden');
+
+    document.getElementById('rawi-name').innerText = rawi.name;
+    document.getElementById('rawi-era').innerText = rawi.era;
+    document.getElementById('rawi-status').innerText = rawi.status;
+    document.getElementById('rawi-fullname').innerText = rawi.fullname;
+    document.getElementById('rawi-dates').innerText = rawi.dates;
+    document.getElementById('rawi-teachers').innerText = rawi.teachers;
+    document.getElementById('rawi-scholars').innerText = rawi.scholars;
+    document.getElementById('rawi-analysis').innerText = rawi.analysis;
+
+    // Show delete button on active card if admin mode is true
+    const delBtn = document.getElementById('delete-rawi-btn');
+    if (delBtn) {
+        if (adminMode) delBtn.classList.remove('hidden');
+        else delBtn.classList.add('hidden');
+    }
+}
+</script>
+
+<!-- GLOSSARY, FORUM & DELETE SCRIPTS -->
+<script>
+// Render glossary terms in Main glossary grid
+function renderGlossary() {
+    const container = document.getElementById('glossary-items-container');
+    if (!container) return;
+
+    if (glossary.length === 0) {
+        container.innerHTML = `
+            <div class="col-span-full text-center py-12 text-slate-400">
+                <i class="fa-solid fa-feather text-4xl mb-2"></i>
+                <p>পরিভাষা তালিকা খালি।</p>
+            </div>
+        `;
+        document.getElementById('today-term-title').innerText = "কোনো পরিভাষা নেই";
+        document.getElementById('today-term-desc').innerText = "সম্পাদনা মোড চালু করে পরিভাষা যোগ করুন।";
+        return;
+    }
+
+    // Set today's terms in home quiz card
+    const firstTerm = glossary[0];
+    document.getElementById('today-term-title').innerText = firstTerm.term;
+    document.getElementById('today-term-desc').innerText = firstTerm.definition;
+
+    container.innerHTML = '';
+    glossary.forEach(term => {
+        const item = document.createElement('div');
+        item.className = "glossary-card bg-white dark:bg-slate-950 p-6 rounded-2xl border border-stone-100 dark:border-slate-800/60 card-bg flex flex-col justify-between hover:shadow-sm transition relative";
+        
+        const deleteBtn = adminMode ? `
+            <button onclick="triggerDeleteGlossary('${term.id}')" class="absolute top-4 right-4 text-red-500 hover:text-red-700 transition" title="মুছে ফেলুন">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        ` : '';
+
+        item.innerHTML = `
+            ${deleteBtn}
+            <div>
+                <span class="bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400 text-[10px] font-bold uppercase px-2 py-0.5 rounded mb-2 inline-block">${term.category}</span>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2 pr-6">${term.term}</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${term.definition}</p>
+            </div>
+        `;
+        container.appendChild(item);
+    });
+}
+
+// Filter glossary items
+function filterGlossary() {
+    const query = document.getElementById('glossary-search').value.toLowerCase();
+    const cards = document.querySelectorAll('.glossary-card');
+
+    cards.forEach((card, idx) => {
+        const termData = glossary[idx];
+        if (!termData) return;
+        const isMatch = termData.term.toLowerCase().includes(query) || termData.definition.toLowerCase().includes(query);
+        if (isMatch) card.classList.remove('hidden');
+        else card.classList.add('hidden');
+    });
+}
+
+// Render dynamic Forum/QA items
+function renderForum() {
+    const list = document.getElementById('forum-questions-list');
+    if (!list) return;
+
+    if (forum.length === 0) {
+        list.innerHTML = `
+            <div class="text-center py-12 text-slate-400">
+                <i class="fa-solid fa-comments text-4xl mb-2"></i>
+                <p>কোনো প্রশ্নোত্তর এখনো আপলোড করা হয়নি।</p>
+            </div>
+        `;
+        return;
+    }
+
+    list.innerHTML = '';
+    forum.forEach(item => {
+        const qCard = document.createElement('div');
+        qCard.className = "bg-white dark:bg-slate-950 p-6 rounded-2xl border border-stone-100 dark:border-slate-800/60 card-bg space-y-4 relative";
+        
+        const deleteBtn = adminMode ? `
+            <button onclick="triggerDeleteForum('${item.id}')" class="absolute top-4 right-4 text-red-500 hover:text-red-700 transition" title="মুছে ফেলুন">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        ` : '';
+
+        const replyBlock = item.answer ? `
+            <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border-l-4 border-brand-500 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                <p class="font-semibold text-brand-800 dark:text-emerald-400 text-xs">মুহাদ্দিস প্যানেল উত্তর প্রদান করেছেন:</p>
+                <p>${item.answer}</p>
+            </div>
+        ` : `
+            <div class="bg-yellow-50 dark:bg-slate-900/40 p-4 rounded-xl border-l-4 border-amber-500 text-xs text-slate-500">
+                <i class="fa-solid fa-clock-rotate-left mr-1"></i> প্রশ্নটি পেন্ডিং রয়েছে। এডমিন শীঘ্রই এর উত্তর পোস্ট করবেন।
+            </div>
+        `;
+
+        qCard.innerHTML = `
+            ${deleteBtn}
+            <div class="flex items-center gap-2 pr-6">
+                <span class="bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-400 text-xs px-2 py-0.5 rounded font-bold">${item.category}</span>
+                <span class="text-xs text-slate-400">প্রশ্নকারী: ${item.user}</span>
+            </div>
+            <h4 class="text-lg font-bold text-slate-900 dark:text-white pr-4">${item.question}</h4>
+            ${replyBlock}
+        `;
+        list.appendChild(qCard);
+    });
+}
+</script>
+
+<!-- DELETION SYSTEM & ADMIN ACTIONS -->
+<script>
+// Confirm Dialog modal controls
+function askConfirmation(title, desc, onOk) {
+    document.getElementById('confirm-title').innerText = title;
+    document.getElementById('confirm-desc').innerText = desc;
+    
+    const modal = document.getElementById('confirm-modal');
+    modal.classList.remove('hidden');
+
+    activeConfirmAction = onOk;
+}
+
+document.getElementById('confirm-cancel-btn').onclick = function() {
+    document.getElementById('confirm-modal').classList.add('hidden');
+    activeConfirmAction = null;
+};
+
+document.getElementById('confirm-ok-btn').onclick = function() {
+    if (activeConfirmAction) activeConfirmAction();
+    document.getElementById('confirm-modal').classList.add('hidden');
+    activeConfirmAction = null;
+};
+
+// Deletion processes
+function triggerDeleteArticle(artId) {
+    askConfirmation(
+        "নিবন্ধটি মুছে ফেলার বিষয়ে আপনি নিশ্চিত?",
+        "এই নিবন্ধটি স্থায়ীভাবে ডাটাবেজ থেকে মুছে ফেলা হবে।",
+        function() {
+            articles = articles.filter(a => a.id !== artId);
+            saveAllState();
+            renderArticles();
+            renderHeroArticle();
+            showToast('নিবন্ধটি সফলভাবে মুছে ফেলা হয়েছে।');
+        }
+    );
+}
+
+function triggerDeleteGlossary(termId) {
+    askConfirmation(
+        "পরিভাষাটি মুছে ফেলার বিষয়ে আপনি নিশ্চিত?",
+        "এই পরিভাষাটি স্থায়ীভাবে অভিধান থেকে মুছে ফেলা হবে।",
+        function() {
+            glossary = glossary.filter(g => g.id !== termId);
+            saveAllState();
+            renderGlossary();
+            showToast('পরিভাষাটি সফলভাবে মুছে ফেলা হয়েছে।');
+        }
+    );
+}
+
+function triggerDeleteForum(fId) {
+    askConfirmation(
+        "প্রশ্নোত্তর পোস্টটি মুছে ফেলার বিষয়ে আপনি নিশ্চিত?",
+        "এটি স্থায়ীভাবে মুছে ফেলা হবে।",
+        function() {
+            forum = forum.filter(f => f.id !== fId);
+            saveAllState();
+            renderForum();
+            showToast('পোস্টটি সফলভাবে মুছে ফেলা হয়েছে।');
+        }
+    );
+}
+
+function deleteCurrentCompareTopic() {
+    const topicKey = document.getElementById('compare-topic').value;
+    if (!topicKey) return;
+
+    askConfirmation(
+        "সম্পূর্ণ তুলনামূলক বিষয়টি মুছে ফেলতে চান?",
+        "এর সাথে যুক্ত সকল গ্রন্থ সূত্র ও মূল্যায়ন বিবরণী স্থায়ীভাবে মুছে যাবে।",
+        function() {
+            delete comparisons[topicKey];
+            if (isnadChains[topicKey]) delete isnadChains[topicKey];
+            saveAllState();
+            populateCompareDropdown();
+            buildIsnadSelector();
+            showToast('তুলনামূলক বিষয়টি মুছে ফেলা হয়েছে।');
+        }
+    );
+}
+
+function deleteCurrentRawi() {
+    if (!currentRawiId) return;
+    askConfirmation(
+        "রাবীর জীবনবৃত্তান্ত মুছে ফেলতে চান?",
+        "এই রাবীর সকল পরিচয় বিবরণী মুছে যাবে।",
+        function() {
+            delete rawis[currentRawiId];
+            saveAllState();
+            showRawiDetails(null);
+            showToast('রাবী ডাটা মুছে ফেলা হয়েছে।');
+        }
+    );
+}
+
+// Clear all Database elements
+function triggerResetData() {
+    askConfirmation(
+        "আপনি কি সমস্ত ডাটা মুছে ফেলতে চান?",
+        "এর ফলে বুখারী, মুসলিমের ডেমো তুলনা ও সকল নিবন্ধ মুছে যাবে এবং আপনার নিজের ডাটা আপলোড করার জন্য প্ল্যাটফর্মটি সম্পূর্ণ প্রস্তুত হবে।",
+        function() {
+            articles = [];
+            comparisons = {};
+            rawis = {};
+            isnadChains = {};
+            glossary = [];
+            forum = [];
+            saveAllState();
+
+            // Refresh views
+            renderArticles();
+            renderHeroArticle();
+            renderGlossary();
+            renderForum();
+            populateCompareDropdown();
+            buildIsnadSelector();
+            showRawiDetails(null);
+
+            showToast('অভিনন্দন! আপনার প্ল্যাটফর্মটি এখন সম্পূর্ণ পরিষ্কার এবং আপনার নিজের ইনপুট নেওয়ার জন্য প্রস্তুত।');
+        }
+    );
+}
+
+// Restore default items
+function restoreDefaults() {
+    articles = [...DEFAULT_ARTICLES];
+    comparisons = {...DEFAULT_COMPARISONS};
+    rawis = {...DEFAULT_RAWIS};
+    isnadChains = {...DEFAULT_ISNAD_CHAINS};
+    glossary = [...DEFAULT_GLOSSARY];
+    forum = [...DEFAULT_FORUM];
+    saveAllState();
+
+    renderArticles();
+    renderHeroArticle();
+    renderGlossary();
+    renderForum();
+    populateCompareDropdown();
+    buildIsnadSelector();
+
+    showToast('সফলভাবে সমস্ত ডেমো রিসোর্স ও ডাটা ফিরিয়ে আনা হয়েছে!');
+}
+</script>
+
+<!-- MODALS TOGGLES & CREATE FUNCTIONALITIES -->
+<script>
+// Modal control helpers
+function openModal(id) {
+    document.getElementById(id).classList.remove('hidden');
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+}
+
+function openNewArticleModal() { openModal('modal-article'); }
+function openNewCompareModal() { openModal('modal-compare'); }
+function openNewGlossaryModal() { openModal('modal-glossary'); }
+function openNewRawiModal() { openModal('modal-rawi'); }
+
+// Create Dynamic Article Form Handler
+function handleCreateArticle(event) {
+    event.preventDefault();
+    const newArt = {
+        id: 'art-' + Date.now(),
+        title: document.getElementById('new-art-title').value,
+        author: document.getElementById('new-art-author').value,
+        category: document.getElementById('new-art-cat').value,
+        time: document.getElementById('new-art-time').value,
+        brief: document.getElementById('new-art-brief').value,
+        content: document.getElementById('new-art-content').value
+    };
+
+    articles.unshift(newArt);
+    saveAllState();
+    renderArticles();
+    renderHeroArticle();
+    closeModal('modal-article');
+    event.target.reset();
+    showToast('আপনার নতুন নিবন্ধটি সফলভাবে সংকলন করা হয়েছে!');
+}
+
+// Create Dynamic Hadith Comparison Topic
+function handleCreateCompare(event) {
+    event.preventDefault();
+    const uniqueId = 'comp-' + Date.now();
+    const title = document.getElementById('new-comp-title').value;
+
+    const newCompareTopic = {
+        id: uniqueId,
+        title: title,
+        bukhari: {
+            meta: document.getElementById('new-comp-meta1').value,
+            arabic: document.getElementById('new-comp-arabic1').value,
+            bengali: document.getElementById('new-comp-bengali1').value,
+            isnad: document.getElementById('new-comp-isnad1').value
+        },
+        muslim: {
+            meta: document.getElementById('new-comp-meta2').value,
+            arabic: document.getElementById('new-comp-arabic2').value,
+            bengali: document.getElementById('new-comp-bengali2').value,
+            isnad: document.getElementById('new-comp-isnad2').value
+        },
+        analysis: document.getElementById('new-comp-analysis').value
+    };
+
+    comparisons[uniqueId] = newCompareTopic;
+    
+    // Automatically bind rawis placeholder chain
+    isnadChains[uniqueId] = [
+        { id: 'bukhari', name: 'ইমাম বুখারী (রহ.)', status: 'প্রধান সংকলক' }
+    ];
+
+    saveAllState();
+    populateCompareDropdown();
+    buildIsnadSelector();
+    closeModal('modal-compare');
+    event.target.reset();
+    showToast('নতুন হাদিস তুলনার মাসআলাটি ডাটাবেজে যোগ হয়েছে!');
+}
+
+// Create Dynamic Glossary Term
+function handleCreateGlossary(event) {
+    event.preventDefault();
+    const newTerm = {
+        id: 'g-' + Date.now(),
+        term: document.getElementById('new-g-term').value,
+        category: document.getElementById('new-g-cat').value,
+        definition: document.getElementById('new-g-def').value
+    };
+
+    glossary.unshift(newTerm);
+    saveAllState();
+    renderGlossary();
+    closeModal('modal-glossary');
+    event.target.reset();
+    showToast('নতুন শাস্ত্রীয় পরিভাষা সফলভাবে অভিধানে যুক্ত হয়েছে!');
+}
+
+// Create Rawi Biodata
+function handleCreateRawi(event) {
+    event.preventDefault();
+    const rId = 'rawi-' + Date.now();
+    const newR = {
+        id: rId,
+        name: document.getElementById('new-r-name').value,
+        era: document.getElementById('new-r-era').value,
+        status: document.getElementById('new-r-status').value,
+        fullname: document.getElementById('new-r-fullname').value,
+        dates: document.getElementById('new-r-dates').value,
+        teachers: document.getElementById('new-r-teachers').value,
+        scholars: document.getElementById('new-r-scholars').value,
+        analysis: document.getElementById('new-r-analysis').value
+    };
+
+    rawis[rId] = newR;
+
+    // Append to current active isnad tree as reference
+    const activeIsnadKey = Object.keys(isnadChains)[0];
+    if (activeIsnadKey) {
+        isnadChains[activeIsnadKey].push({
+            id: rId,
+            name: newR.name,
+            status: newR.status
+        });
+    }
+
+    saveAllState();
+    buildIsnadSelector();
+    closeModal('modal-rawi');
+    event.target.reset();
+    showToast('নতুন রাবীর পরিচিতি তথ্য চেইন নেটওয়ার্কে যুক্ত করা হয়েছে!');
+}
+
+// Handle Forum/QA submission
+function handleForumSubmit(event) {
+    event.preventDefault();
+    const name = document.getElementById('forum-name').value;
+    const cat = document.getElementById('forum-cat').value;
+    const ques = document.getElementById('forum-ques').value;
+
+    const newQ = {
+        id: 'f-' + Date.now(),
+        category: cat,
+        user: name,
+        question: ques,
+        answer: adminMode ? "এডমিন মোড সচল থাকায় স্বয়ংক্রিয়ভাবে উত্তর এডিটের জন্য পোস্ট করা হয়েছে।" : null
+    };
+
+    forum.unshift(newQ);
+    saveAllState();
+    renderForum();
+    document.getElementById('forum-name').value = '';
+    document.getElementById('forum-ques').value = '';
+    showToast('আপনার প্রশ্নটি সফলভাবে মুহাদ্দিস প্যানেলের নিকট পাঠানো হয়েছে!');
+}
+
+// Subscribe notification
+function handleSubscribe(event) {
+    event.preventDefault();
+    showToast('ধন্যবাদ! সফলভাবে আপনি আমাদের তুলনামূলক জার্নালে সাবস্ক্রাইব করেছেন।');
+    event.target.reset();
+}
+
+// Toast System
+function showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.className = `p-4 rounded-xl text-xs font-semibold shadow-lg text-white transform translate-y-2 opacity-0 transition-all duration-300 pointer-events-auto flex items-center gap-2 ${
+        type === 'success' ? 'bg-emerald-600' : 'bg-red-600'
+    }`;
+    toast.innerHTML = `
+        <i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation'} text-sm"></i>
+        <span>${message}</span>
+    `;
+
+    const container = document.getElementById('toast-container');
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+    }, 10);
+
+    setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+    }, 4000);
+}
+
+// Tab switcher
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.add('hidden');
+        pane.classList.remove('active');
+    });
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('text-brand-600', 'border-b-2', 'border-brand-500', 'bg-slate-100', 'dark:bg-slate-800');
+        btn.classList.add('text-slate-600', 'dark:text-slate-300');
+    });
+
+    const targetPane = document.getElementById(`tab-content-${tabId}`);
+    if (targetPane) {
+        targetPane.classList.remove('hidden');
+        targetPane.classList.add('active');
+    }
+
+    const targetBtn = document.getElementById(`tab-btn-${tabId}`);
+    if (targetBtn) {
+        targetBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        targetBtn.classList.add('text-brand-600', 'border-b-2', 'border-brand-500');
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Theme controls
+function changeTheme(theme) {
+    currentTheme = theme;
+    updateThemeUI();
+    showToast(`থিম পরিবর্তন করা হয়েছে!`, 'success');
+}
+
+function updateThemeUI() {
+    const html = document.documentElement;
+    const body = document.body;
+
+    html.classList.remove('dark');
+    body.classList.remove('theme-book');
+
+    if (currentTheme === 'dark') {
+        html.classList.add('dark');
+    } else if (currentTheme === 'book') {
+        body.classList.add('theme-book');
+    }
+}
+
+// Simple Global search
+function performGlobalSearch() {
+    const query = document.getElementById('global-search').value.toLowerCase();
+    if (!query) return;
+
+    const artMatch = articles.find(art => art.title.toLowerCase().includes(query) || art.brief.toLowerCase().includes(query));
+    if (artMatch) {
+        openArticle(artMatch.id);
+        showToast(`নিবন্ধ পাওয়া গেছে: "${artMatch.title}"`);
+        return;
+    }
+
+    const glossMatch = glossary.find(g => g.term.toLowerCase().includes(query));
+    if (glossMatch) {
+        switchTab('glossary');
+        document.getElementById('glossary-search').value = query;
+        filterGlossary();
+        showToast(`পরিভাষা পাওয়া গেছে: "${glossMatch.term}"`);
+    }
+}
+</script>
+</body>
+</html>
